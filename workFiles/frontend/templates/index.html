@@ -1,24 +1,20 @@
-
 <!DOCTYPE html>
 <html>
+
 <head>
     <title>My Website</title>
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 
 <body>
 
     <h1>Flask File Upload</h1>
 
-    <!-- ให้ผู้ใช้เลือกไฟล์ -->
     <input type="file" id="fileInput">
+    <button id="uploadBtn">Upload File</button>
 
-    <!-- กดเพื่อส่งไฟล์ไป Python -->
-    <button onclick="hello()">Upload File</button>
-
-    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
-
+    <script src="{{ url_for('static', filename='js/API/api.js') }}"></script>
 </body>
+
 </html>

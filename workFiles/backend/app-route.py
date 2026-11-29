@@ -1,10 +1,18 @@
-
-from flask import Flask, render_template, request, send_file
+import os
 from io import BytesIO
+from flask import Flask, render_template, request, send_file
 from werkzeug.utils import secure_filename
 
-app = Flask(__name__)
+# โฟลเดอร์ของไฟล์นี้ (workFiles/backend)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+# โฟลเดอร์ frontend (workFiles/frontend)
+FRONTEND_DIR = os.path.normpath(os.path.join(BASE_DIR, '..', 'frontend'))
 
+app = Flask(
+    __name__,
+    template_folder=os.path.join(FRONTEND_DIR, 'templates'),
+    static_folder=os.path.join(FRONTEND_DIR, 'static'),
+)
 
 # หน้าเว็บไซต์
 @app.route('/')
@@ -18,6 +26,8 @@ def upload():
 
     # 1. รับไฟล์จาก FormData
     file = request.files.get('file')
+    boolean = request.form.get('GroupByWord')
+    print(boolean)
 
     # 2. ตรวจสอบว่ามีไฟล์หรือไม่
     if not file:
