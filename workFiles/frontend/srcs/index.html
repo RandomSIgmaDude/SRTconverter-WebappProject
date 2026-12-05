@@ -1,0 +1,29 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Upload</title>
+</head>
+<body>
+
+    <!-- Step 1: Add file -->
+    <input type="file" id="fileInput" hidden>
+
+    <button id="addBtn" type="button">
+        Add File
+    </button>
+
+    <!-- Show selected file -->
+    <p id="fileName">No file selected</p>
+
+    <!-- Step 2: Upload and process -->
+    <button id="uploadBtn" type="button" disabled>
+        Upload & Process
+    </button>
+
+    <script type="module" src="/js/input/inputHandling.js"></script>
+
+</body>
+</html>

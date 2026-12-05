@@ -1,54 +1,21 @@
-import os
-from io import BytesIO
-from flask import Flask, render_template, request, send_file
-from werkzeug.utils import secure_filename
+from flask import Flask, request, jsonify
 
-# โฟลเดอร์ของไฟล์นี้ (workFiles/backend)
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-# โฟลเดอร์ frontend (workFiles/frontend)
-FRONTEND_DIR = os.path.normpath(os.path.join(BASE_DIR, '..', 'frontend'))
+app = Flask(__name__)
 
-app = Flask(
-    __name__,
-    template_folder=os.path.join(FRONTEND_DIR, 'templates'),
-    static_folder=os.path.join(FRONTEND_DIR, 'static'),
-)
-
-# หน้าเว็บไซต์
-@app.route('/')
-def index():
-    return render_template('index.html')
-
-
-# รับไฟล์จาก JavaScript
-@app.route('/upload', methods=['POST'])
+@app.route("/upload", methods=["GET", "POST"])
 def upload():
+    # GET = ตอนพิมพ์ URL ในเบราว์เซอร์ (ใช้ทดสอบว่าเซิร์ฟเวอร์ยังอยู่)
+    if request.method == "GET":
+        return "Flask is running. Send a POST with a file.", 200
 
-    # 1. รับไฟล์จาก FormData
-    file = request.files.get('file')
-    boolean = request.form.get('GroupByWord')
-    print(boolean)
+    file = request.files.get("file")
 
-    # 2. ตรวจสอบว่ามีไฟล์หรือไม่
     if not file:
-        return "No file received!", 400
+        return jsonify({"success": False}), 400
 
-    # 3. อ่านชื่อไฟล์
-    filename = secure_filename(file.filename)
+    print("Received:", file.filename)
 
-    # 4. อ่านข้อมูลภายในไฟล์
-    file_data = file.read()
-
-    # 5. แปลงข้อมูลเป็น BytesIO
-    file_buffer = BytesIO(file_data)
-
-    # 6. ส่งไฟล์กลับไปให้ผู้ใช้ดาวน์โหลด
-    return send_file(
-        file_buffer,
-        as_attachment=True,
-        download_name=filename,
-        mimetype='application/octet-stream'
-    )
+    return jsonify({"success": True}), 200
 
 
 if __name__ == "__main__":

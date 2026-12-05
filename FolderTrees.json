@@ -1,0 +1,117 @@
+{
+  "SRTConverter-Webapp": {
+    "directories": [
+      "__pycache__",
+      ".github",
+      ".venv",
+      ".vscode",
+      {
+        "workfiles": {
+          "directories": [
+            {
+              "backend": {
+                "directories": [
+                  {
+                    "SRT": {
+                      "directories": [
+                        {
+                          "services": {
+                            "files": [
+                              "SRT-format.py",
+                              "Transcript.py",
+                              "orchestrator.py"
+                            ]
+                          }
+                        },
+                        {
+                          "utils": {
+                            "files": [
+                              "txtfile-maker.py"
+                            ]
+                          }
+                        }
+                      ],
+                      "files": [
+                        "app-route.py"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "frontend": {
+                "directories": [
+                  {
+                    "srcs": {
+                      "directories": [
+                        "assets",
+                        {
+                          "css": {
+                            "files": [
+                              "style.css"
+                            ]
+                          }
+                        },
+                        {
+                          "html": {
+                            "files": [
+                              "index.html"
+                            ]
+                          }
+                        },
+                        {
+                          "js": {
+                            "directories": [
+                              {
+                                "API": {
+                                  "files": [
+                                    "api.js"
+                                  ]
+                                }
+                              },
+                              {
+                                "input": {
+                                  "files": [
+                                    "inputHa...js"
+                                  ]
+                                }
+                              }
+                            ],
+                            "files": [
+                              "main.js"
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "vite": {
+                      "directories": [
+                        "node_modules",
+                        "public"
+                      ],
+                      "files": [
+                        "package-lock.json",
+                        "package.json",
+                        "vite.config.js"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "files": [
+      ".gitignore",
+      "backend-buildExam...",
+      "README.md",
+      "requirements.txt",
+      "FolderTree.json"
+    ]
+  }
+}
