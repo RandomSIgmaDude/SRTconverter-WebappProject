@@ -1,3 +1,5 @@
+from SRT.pipeline import pipelineProcess
+
 from flask import Flask, request, jsonify
 
 app = Flask(__name__)
@@ -14,6 +16,8 @@ def upload():
         return jsonify({"success": False}), 400
 
     print("Received:", file.filename)
+
+    srt_file = pipelineProcess()
 
     return jsonify({"success": True}), 200
 
