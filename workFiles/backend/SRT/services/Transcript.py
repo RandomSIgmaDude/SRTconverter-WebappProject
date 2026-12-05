@@ -1,3 +1,4 @@
+
 from faster_whisper import WhisperModel
 
 model_types = {
@@ -7,23 +8,37 @@ model_types = {
     3: "turbo"
 }
 
-def modelTemperatureSelector(data):
-    model_temp = data["model_temp"]
 
-    
-    
+def modelSizeSelector(data):
+    model_size = model_types.get(int(data["model_temp"]))
 
-def transcripting()
+    if model_size is None:
+        raise ValueError("Invalid model selection")
 
+    return model_size
+
+
+def transcripting(model_size, file):
+    model = WhisperModel(
+        model_size,
+        device="cpu",
+        compute_type="int8"
+    )
+
+    print("model seltected")
+
+    segments, info = model.transcribe(file)
+
+    print("transcripted")
+
+    return segments, info
+
+
+# Main
 def transcriptProcess(file, data):
-    
+    model_size = modelSizeSelector(data)
 
-    modelTemperatureSelector(data)
+    segments, info = transcripting(model_size, file)
 
+    return segments, info
 
-    model = WhisperModel("small", device="cpu", compute_type="int8")
-
-segments, info = model.transcribe("audio.mp3")
-
-for segment in segments:
-    print(segment.text)
