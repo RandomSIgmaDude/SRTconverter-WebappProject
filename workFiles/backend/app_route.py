@@ -17,9 +17,11 @@ def upload():
 
     print("Received:", file.filename)
 
-    srt_file = pipelineProcess()
-
-    return jsonify({"success": True}), 200
+    process_data = pipelineProcess(data)
+    if process_data[0] == False:
+        return jsonify({"success": False, "error_message": process_data[1]}), 400
+    else:
+        return jsonify({"success": True, "file" : process_data[1]}), 200
 
 
 if __name__ == "__main__":

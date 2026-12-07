@@ -6,8 +6,11 @@ from ..utils.txtfile_maker import txtfile_makerProcess
 def pipeline_process(file, data):
 
     dict_data = json_parserProcess(data)
-    segments, info = transcriptProcess(file, data)
-    srt_formated = srt_formatProcess(segments, info)
-    srt_file = txtfile_makerProcess(srt_formated)
+    state, transcriptProcess_data = transcriptProcess(file, dict_data)
+    if state == False:
+        return (False, transcriptProcess_data)
 
-    return srt_file
+    srt_txt = srt_formatProcess(transcriptProcess_data)
+    srt_file = txtfile_makerProcess(srt_txt)
+
+    return (True, srt_file)

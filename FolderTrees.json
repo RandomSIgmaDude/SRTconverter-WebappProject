@@ -1,5 +1,195 @@
+app.route:
+from SRT.pipeline import pipelineProcess
+
+from flask import Flask, request, jsonify
+
+app = Flask(__name__)
+
+@app.route("/upload", methods=["GET", "POST"])
+def upload():
+    # GET = ตอนพิมพ์ URL ในเบราว์เซอร์ (ใช้ทดสอบว่าเซิร์ฟเวอร์ยังอยู่)
+    if request.method == "GET":
+        return "Flask is running. Send a POST with a file.", 200
+
+    file = request.files.get("file")
+
+    if not file:
+        return jsonify({"success": False}), 400
+
+    print("Received:", file.filename)
+
+    process_data = pipelineProcess(data)
+    if process_data[0] == False:
+        return jsonify({"success": False, "error_message": process_data[1]}), 400
+    else:
+        return jsonify({"success": True, "file" : process_data[1]}), 200
+
+
+if __name__ == "__main__":
+    app.run(debug=True)
+
+
+pipeline:
+from ..utils.json_parser import json_parserProcess
+from services.transcript import transcriptProcess
+from services.srt_format import srt_formatProcess
+from ..utils.txtfile_maker import txtfile_makerProcess
+
+def pipeline_process(file, data):
+
+    dict_data = json_parserProcess(data)
+    state, transcriptProcess_data = transcriptProcess(file, dict_data)
+    if state == False:
+        return (False, transcriptProcess_data)
+
+    srt_txt = srt_formatProcess(transcriptProcess_data)
+    srt_file = txtfile_makerProcess(srt_txt)
+
+    return (True, srt_file)
+
+
+jsonperser:
+json_data = """
 {
-  "SRTConverter-Webapp": {
+    "file": "...",
+    "model_temp": 1,
+    "groupingType": 1
+    "languges": 'th'
+}
+""" # do not change this
+
+import json
+
+def json_parserProcess(json_data):
+    dict_data = json.loads(json_data)
+    print(dict_data)
+    return dict_data
+
+
+
+transcript:
+from faster_whisper import WhisperModel
+
+model_types = {
+    0: "base",
+    1: "small",
+    2: "medium",
+    3: "turbo",
+}
+
+# เก็บโมเดลล่าสุดไว้ใช้ซ้ำ (เก็บตัวเดียวเพื่อประหยัด RAM)
+_cache = {"size": None, "model": None}
+
+
+def modelSizeSelector(data):
+    try:
+        key = int(data["model_temp"])
+    except (KeyError, ValueError, TypeError):
+        raise ValueError("model_temp must be a number from 0 to 3")
+
+    model_size = model_types.get(key)
+    if model_size is None:
+        raise ValueError("Invalid model selection")
+    return model_size
+
+
+def getModel(model_size):
+    if _cache["size"] != model_size:
+        _cache["model"] = WhisperModel(
+            model_size, device="cpu", compute_type="int8"
+        )
+        _cache["size"] = model_size
+        print("model loaded:", model_size)
+    return _cache["model"]
+
+
+def verification(data, info):
+    expected = str(data["languages"])
+    return expected == info.language.lower()
+
+
+def transcripting(model_size, file, data):
+    model = getModel(model_size)
+    segments, info = model.transcribe(file)
+    print("language detected:", info.language)
+
+    if not verification(data, info):
+        return False, "unmatched language"
+
+    segments = list(segments)
+
+    return True, (segments, info)
+
+
+def transcriptProcess(file, data):
+    model_size = modelSizeSelector(data)
+    state, value = transcripting(model_size, file, data)
+    if not state:
+        return False, value
+
+    return True, value
+
+
+
+srt_format:
+def fmt(t):
+    ms = round(t * 1000)
+    h, ms = divmod(ms, 3_600_000)
+    m, ms = divmod(ms, 60_000)
+    s, ms = divmod(ms, 1000)
+    return f"{h:02}:{m:02}:{s:02},{ms:03}"
+
+def srt_formatProcess(segments, char_at_most=4, max_gap=1.0):
+    blocks = []
+    texts, start, end, chars = [], 0.0, 0.0, 0
+
+    def flush():
+        blocks.append(
+            f"{len(blocks) + 1}\n{fmt(start)} --> {fmt(end)}\n{''.join(texts).strip()}\n"
+        )
+
+    for seg in segments:                      # ใช้กับ generator ได้ตรงๆ
+        if seg.words is None:
+            raise ValueError("seg.words เป็น None: ลืมใส่ word_timestamps=True")
+        for w in seg.words:
+            n = len(w.word.strip())
+            if texts and (chars + n > char_at_most or w.start - end > max_gap):
+                flush()
+                texts, chars = [], 0
+            if not texts:
+                start = w.start
+            texts.append(w.word)
+            end = w.end
+            chars += n
+    if texts:
+        flush()
+
+    print("Srt formatted")
+    srt_txt = "\n".join(blocks)
+
+    return srt_txt
+
+
+
+
+
+txtfile_maker:
+def txtfile_makerProcess(txt):
+    filename = "SRT_file.srt"
+
+    with open(filename, "w", encoding="utf-8") as file:
+        file.write(txt)
+
+    print("File written")
+    
+    return filename (i wanna return the sholw file so user can download)
+
+
+
+
+foldertrees:
+{
+  "SRTconverter-WebappProject": {
     "directories": [
       "__pycache__",
       ".github",
@@ -14,104 +204,69 @@
                   {
                     "SRT": {
                       "directories": [
+                        "__pycache__",
                         {
                           "services": {
                             "files": [
-                              "SRT-format.py",
-                              "Transcript.py",
-                              "orchestrator.py"
-                            ]
-                          }
-                        },
-                        {
-                          "utils": {
-                            "files": [
-                              "txtfile-maker.py"
+                              "srt_format.py",
+                              "transcript.py"
                             ]
                           }
                         }
                       ],
                       "files": [
-                        "app-route.py"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "frontend": {
-                "directories": [
-                  {
-                    "srcs": {
-                      "directories": [
-                        "assets",
-                        {
-                          "css": {
-                            "files": [
-                              "style.css"
-                            ]
-                          }
-                        },
-                        {
-                          "html": {
-                            "files": [
-                              "index.html"
-                            ]
-                          }
-                        },
-                        {
-                          "js": {
-                            "directories": [
-                              {
-                                "API": {
-                                  "files": [
-                                    "api.js"
-                                  ]
-                                }
-                              },
-                              {
-                                "input": {
-                                  "files": [
-                                    "inputHa...js"
-                                  ]
-                                }
-                              }
-                            ],
-                            "files": [
-                              "main.js"
-                            ]
-                          }
-                        }
+                        "pipeline.py"
                       ]
                     }
                   },
                   {
-                    "vite": {
-                      "directories": [
-                        "node_modules",
-                        "public"
-                      ],
+                    "utils": {
                       "files": [
-                        "package-lock.json",
-                        "package.json",
-                        "vite.config.js"
+                        "json_parser.py",
+                        "txtfile_maker.py"
                       ]
                     }
                   }
+                ],
+                "files": [
+                  "app_route.py",
+                  "test.py"
                 ]
               }
-            }
+            },
+            "frontend"
           ]
         }
       }
     ],
     "files": [
       ".gitignore",
-      "backend-buildExam...",
+      "backend-buildExample",
+      "FolderTrees.json",
       "README.md",
-      "requirements.txt",
-      "FolderTree.json"
+      "requirements.txt"
     ]
   }
 }
+
+
+
+
+plan first
+write code
+runTestcase
+if fount mistake tehn go back plan on where it break and do again until you confirm it has no mistake
+
+fic bug
+mark with uppercase comments on where you change otherwise just do lowercase
+comments in english
+MAKE NO MISTAKE
+write code in neat format follows code convention and solfware architext so human can read
+
+if frontend affected tell me where to config
+app route should do only grap file -> send to process -> receeved -> response
+you can add more folder or file just to make it neat and aolfware architect(just in case it doesnt means you must do and even if you do dont add too much)
+AGAIN MAKE NO MISTAKE
+
+
+

@@ -3,6 +3,7 @@ json_data = """
     "file": "...",
     "model_temp": 1,
     "groupingType": 1
+    "languges": 'th'
 }
 """ # do not change this
 
