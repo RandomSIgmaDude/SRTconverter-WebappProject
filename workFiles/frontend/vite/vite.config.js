@@ -1,27 +1,35 @@
-// watch out for js import err
-
-
 import { defineConfig } from 'vite'
 import path from 'node:path'
 
 export default defineConfig({
-  
-  // โฟลเดอร์ที่มี index.html (แก้ให้ตรงกับที่คุณวางไว้จริง)
   root: path.resolve(__dirname, '../srcs'),
-
-  // public อยู่นอก root จึงต้องชี้เอง
   publicDir: path.resolve(__dirname, 'public'),
 
   build: {
-    // ผลลัพธ์หลัง build (ตัวอย่าง: frontend/dist)
     outDir: path.resolve(__dirname, '../dist'),
     emptyOutDir: true,
   },
 
   server: {
-      port: 5173,
-      proxy: {
-          '/upload': 'http://127.0.0.1:5000',
+    port: 5173,
+    proxy: {
+      '/upload': {
+        target: 'http://127.0.0.1:5000',
+        changeOrigin: true,
+        secure: false,
+        // Optional: log every proxied request
+        configure: (proxy) => {
+          proxy.on('proxyReq', (proxyReq, req) => {
+            console.log('[Vite Proxy] →', req.method, req.url)
+          })
+          proxy.on('proxyRes', (proxyRes, req) => {
+            console.log('[Vite Proxy] ←', proxyRes.statusCode, req.url)
+          })
+          proxy.on('error', (err) => {
+            console.error('[Vite Proxy Error]', err.message)
+          })
+        },
       },
+    },
   },
 })

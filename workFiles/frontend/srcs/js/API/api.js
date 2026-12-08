@@ -64,8 +64,7 @@ export async function api(fileInput, options) {
     }
 
     console.log(fileInput, options)
-    return false
-
+    
     try {
         const response = await fetch(UPLOAD_URL, {
             method: "POST",

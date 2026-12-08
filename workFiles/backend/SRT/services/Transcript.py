@@ -1,3 +1,4 @@
+import av
 from faster_whisper import WhisperModel
 
 model_types = {
@@ -7,7 +8,10 @@ model_types = {
     3: "turbo",
 }
 
-# เก็บโมเดลล่าสุดไว้ใช้ซ้ำ (เก็บตัวเดียวเพื่อประหยัด RAM)
+# NEW: ONLY THESE LANGUAGES ARE SUPPORTED (WHISPER LANGUAGE CODES)
+SUPPORTED_LANGUAGES = ("th", "en")
+
+# keep the last loaded model for reuse (only one, to save ram)
 _cache = {"size": None, "model": None}
 
 
@@ -33,27 +37,52 @@ def getModel(model_size):
     return _cache["model"]
 
 
-def verification(data, info):
-    expected = str(data["languages"])
-    return expected == info.language.lower()
+# NEW: CHECK "languages" BEFORE ANY HEAVY WORK (LIKE modelSizeSelector DOES FOR
+# NEW: model_temp). BEFORE, A MISSING KEY WAS ONLY FOUND AFTER LOADING THE MODEL AND
+# NEW: DECODING THE WHOLE FILE, AND THEN CRASHED THE SERVER WITH KeyError
+def languageSelector(data):
+    language = data.get("languages")
+    if not isinstance(language, str) or not language.strip():
+        raise ValueError("languages is required, e.g. \"th\"")
+
+    # NEW: NORMALIZE SO " TH " AND "th" BOTH MATCH
+    language = language.strip().lower()
+    if language not in SUPPORTED_LANGUAGES:
+        raise ValueError(f"languages must be one of: {', '.join(SUPPORTED_LANGUAGES)}")
+    return language
 
 
-def transcripting(model_size, file, data):
+# CHANGED: TAKES THE ALREADY-CHECKED LANGUAGE INSTEAD OF THE WHOLE data DICT
+def verification(language, info):
+    return language == info.language.lower()
+
+
+# CHANGED: TAKES language INSTEAD OF data
+def transcripting(model_size, file, language):
     model = getModel(model_size)
-    segments, info = model.transcribe(file)
+
+    # FIX: word_timestamps=True IS REQUIRED, srt_format READS seg.words
+    # FIX: A FILE THAT IS NOT AUDIO/VIDEO NOW GIVES A CLEAN ERROR INSTEAD OF A 500 CRASH
+    try:
+        segments, info = model.transcribe(file, word_timestamps=True)
+    except av.error.FFmpegError:
+        raise ValueError("could not read the file as audio or video")
+
     print("language detected:", info.language)
 
-    if not verification(data, info):
+    # segments is lazy: checking the language first skips the slow transcription on a mismatch
+    if not verification(language, info):
         return False, "unmatched language"
 
     segments = list(segments)
 
-    return True, (segments, info)
+    # FIX: RETURN ONLY THE SEGMENTS; srt_format EXPECTS SEGMENTS, NOT (segments, info)
+    return True, segments
 
 
-def transcriptProcess(file, data):
-    model_size = modelSizeSelector(data)
-    state, value = transcripting(model_size, file, data)
+# CHANGED: SETTINGS ARE NOW CHECKED IN THE PIPELINE BEFORE THIS RUNS
+def transcriptProcess(file, model_size, language):
+    state, value = transcripting(model_size, file, language)
     if not state:
         return False, value
 
