@@ -1,5 +1,6 @@
 // ---------- Constants ----------
 const UPLOAD_URL = "/upload";
+const CANCEL_URL = "/cancel";
 const DEFAULT_DOWNLOAD_NAME = "subtitles.srt";
 
 // ---------- Helpers ----------
@@ -50,12 +51,12 @@ function downloadBlob(blob, downloadName) {
 // ---------- API ----------
 
 /**
- * Uploads the selected file with its options and downloads the resulting SRT.
- * @param {HTMLInputElement} fileInput
  * @param {{model_temp: number, languages: string, groupingType: number, groupingSize: number}} options
- * @returns {Promise<boolean>} true if the SRT was received, otherwise false.
+ * @param {AbortSignal} [signal] Aborts the upload when triggered.
+ * @returns {Promise<boolean>} true if the SRT was received, false if no file was selected.
+ * @throws {Error} if the upload fails or is aborted.
  */
-export async function api(fileInput, options) {
+export async function api(fileInput, options, signal) {
     const file = fileInput.files[0];
 
     if (!file) {
@@ -83,5 +84,19 @@ export async function api(fileInput, options) {
     } catch (error) {
         console.error("Upload failed:", error);
         return false;
+    }
+}
+
+
+/**
+ * Asks the backend to stop the file that is currently being processed.
+ * @returns {Promise<void>}
+ * @throws {Error} if the backend does not confirm the cancellation.
+ */
+export async function cancelProcess() {
+    const response = await fetch(CANCEL_URL, { method: "POST" });
+
+    if (!response.ok) {
+        throw new Error(`Cancel failed with status ${response.status}`);
     }
 }
