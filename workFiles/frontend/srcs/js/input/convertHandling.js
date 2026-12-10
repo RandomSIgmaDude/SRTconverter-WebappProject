@@ -10,6 +10,7 @@ import {
     showCancelling,
     showCancelled,
 } from "../processingScreen/ProcessScreen_handling.js";
+import { showDownload } from "../download/downloadHandling.js";
 
 const CONVERT_LABEL = "convert";
 const PROCESSING_LABEL = "Processing...";
@@ -62,9 +63,12 @@ async function handleConvertClick() {
     setConvertBusy(true);
     abortController = new AbortController();
     showProcessScreen(getSelectedFile(), options);
+    let isConverted = false;
     try {
-        const isReceived = await api(getFileInput(), options, abortController.signal);
+        const { isReceived, file } = await api(getFileInput(), options, abortController.signal);
         if (isReceived) {
+            isConverted = true;
+            showDownload(file);
             showCompleted();
         } else {
             showError("No file selected");
@@ -77,6 +81,9 @@ async function handleConvertClick() {
         showError(error.message);
     } finally {
         setConvertBusy(false);
+        if (isConverted) {
+            setConvertEnabled(false);
+        }
     }
 }
 

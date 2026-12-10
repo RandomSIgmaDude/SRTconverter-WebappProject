@@ -1,0 +1,9 @@
+I'm lazy guess what i think all the js file name should be changed
+converthanling,downloadhandling,processngscreen should have their own file i think
+
+
+
+maybe tell claude about this especially solfware architect structure
+mine is just too bad
+
+do not touch backendright now the cancling process is not yet done

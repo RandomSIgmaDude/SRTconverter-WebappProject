@@ -10,7 +10,7 @@
 # 3. download what in requitements.txt
 # 4. fnished the setup
 
-# to run backend first activate .venv and run the app.py normally
+# to run backend first go to folder where .venv located, activate and run the app.py normally
 # to run frontend go to frontend folder and say 'npm run dev'
 
 # ------------

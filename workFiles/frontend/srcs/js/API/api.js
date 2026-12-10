@@ -35,7 +35,7 @@ function getDownloadName(response, fallbackName) {
  * @param {Blob} blob
  * @param {string} downloadName
  */
-function downloadBlob(blob, downloadName) {
+export function downloadBlob(blob, downloadName) {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
 
@@ -53,7 +53,7 @@ function downloadBlob(blob, downloadName) {
 /**
  * @param {{model_temp: number, languages: string, groupingType: number, groupingSize: number}} options
  * @param {AbortSignal} [signal] Aborts the upload when triggered.
- * @returns {Promise<boolean>} true if the SRT was received, false if no file was selected.
+ * @returns {Promise<{isReceived: boolean, file?: {blob: Blob, name: string}}>} isReceived is true and file holds the SRT if it was received, isReceived is false if no file was selected or the upload failed.
  * @throws {Error} if the upload fails or is aborted.
  */
 export async function api(fileInput, options, signal) {
@@ -61,7 +61,7 @@ export async function api(fileInput, options, signal) {
 
     if (!file) {
         console.warn("No file selected");
-        return false;
+        return { isReceived: false };
     }
 
     console.log(fileInput, options)
@@ -75,15 +75,15 @@ export async function api(fileInput, options, signal) {
 
         if (!response.ok) {
             console.error(`Upload failed with status ${response.status}`);
-            return false;
+            return { isReceived: false };
         }
 
         const srtBlob = await response.blob();
-        downloadBlob(srtBlob, getDownloadName(response, DEFAULT_DOWNLOAD_NAME));
-        return true;
+        const downloadName = getDownloadName(response, DEFAULT_DOWNLOAD_NAME);
+        return { isReceived: true, file: { blob: srtBlob, name: downloadName } };
     } catch (error) {
         console.error("Upload failed:", error);
-        return false;
+        return { isReceived: false };
     }
 }
 
