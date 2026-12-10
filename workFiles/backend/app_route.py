@@ -39,7 +39,9 @@ def upload():
         print("EXCEPTION in pipeline_process:", repr(e))
         import traceback
         traceback.print_exc()
-        return jsonify({"success": False, "error_message": str(e)}), 500
+
+        print({"error_message": str(e)})
+        return jsonify({"success": False, "error_message":  "Something went wrong while processing your file."}), 500
 
     if not success:
         return jsonify({"success": False, "error_message": result}), 400

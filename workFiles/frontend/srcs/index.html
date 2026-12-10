@@ -7,55 +7,11 @@
 </head>
 <body>
 
-    <!-- Step 1: Add / select file -->
-    <input type="file" id="fileInput" hidden
-    accept=".mp4,.mkv,.webm,.mov,.avi,.flv,.wmv,.mpeg,.mpg,.3gp,.ts,.m4v,.wav,.mp3,.m4a,.aac,.flac,.ogg,.oga,.opus,.wma,.aiff,.aif,.amr,.ac3,.mka,.caf">
+    <!-- Upload form gets injected here (partials/form.html) -->
+    <div id="form-root"></div>
 
-    <button id="addBtn" type="button">
-        Add File
-    </button>
-
-    <!-- Show selected file name -->
-    <p id="fileName">No file selected</p>
-
-    <!-- Model temperature (select) -->
-    <label for="modelTemp">Model Temp:</label>
-    <select id="modelTemp">
-        <option value="0"> tiny </option>
-        <option value="1"> base </option>
-        <option value="2" selected> medium </option>
-        <option value="3"> turbo </option>
-    </select>
-
-    <!-- Language select -->
-    <label for="langSelect">Language:</label>
-    <select id="langSelect">
-        <option value="en"> English </option>
-        <option value="th"> Thai </option>
-    </select>
-
-    <!-- Grouping type select -->
-    <label for="groupingType">Grouping Type:</label>
-    <select id="groupingType">
-        <option value="0"> by characters </option>
-        <option value="1"> by words </option>
-    </select>
-
-    <!-- Grouping size (number input) -->
-    <label for="groupingSize">Grouping Size:</label>
-    <input type="number" id="groupingSize" min="1" value="1" step="1">
-
-    <!-- Step 2: Process / convert -->
-    <button id="convertBtn" type="button" disabled>
-    convert
-    </button>
-
-    <!-- 
-    model_temp: 1,
-    languages: "th",      // "th" or "en"
-    groupingType: 0,      // 0 = by chars, 1 = by words
-    groupingSize: 20      // whole number, at least 1
-    -->
+    <!-- Processing screen gets injected here (partials/process.html) -->
+    <div id="process-root"></div>
 
     <script type="module" src="./js/main.js"></script>
 

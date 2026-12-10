@@ -8,6 +8,10 @@ const PROCESSING_LABEL = "Processing...";
 
 const dom = {
     convertButton: document.getElementById("convertBtn"),
+
+    processScreen: document.getElementById("processScreen"),
+    processText: document.getElementById("processText"),
+    cancelProcessBtn: document.getElementById("cancelProcessBtn"),
 };
 
 /** @param {boolean} isEnabled */
@@ -19,6 +23,10 @@ export function setConvertEnabled(isEnabled) {
 function setConvertBusy(isBusy) {
     dom.convertButton.disabled = isBusy;
     dom.convertButton.textContent = isBusy ? PROCESSING_LABEL : CONVERT_LABEL;
+}
+
+function processCancling() {
+    
 }
 
 /** Validates file + options, then uploads. */
